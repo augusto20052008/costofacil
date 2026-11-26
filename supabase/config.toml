@@ -1,0 +1,22 @@
+project_id = "costofacil-local"
+
+[api]
+port = 54371
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54372
+shadow_port = 54370
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[auth]
+site_url = "http://localhost:4182"
+enable_signup = false
+
+[auth.email]
+enabled = true
