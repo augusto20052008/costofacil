@@ -2,7 +2,13 @@
 
 CostoFácil ayuda a los talleres pequeños de carpintería de Loja a calcular cuánto les cuesta fabricar un mueble, fijar un precio y preparar una cotización para WhatsApp. Después de la venta, la misma aplicación podrá ayudarles a cobrar, registrar lo que gastaron y saber qué pagos tienen pendientes. El negocio es el espacio inicial. El control personal se incorpora como un espacio independiente.
 
-La etapa actual es diseñar y validar el producto. Consulta el [plan de producto e implementación](docs/plan-producto.md) y los [prompts para Figma Make](docs/figma-make.md). El guion académico al final del documento queda como referencia para cuando el equipo retome la presentación.
+La primera entrega web implementa productos, borradores, cotizaciones guardadas y la preparación del mensaje para WhatsApp. Consulta el [guion de demostración, la arquitectura y la configuración de Supabase](docs/incremento-cotizaciones.md). El [plan de producto](docs/plan-producto.md) y la [guía de Figma Make](docs/figma-make.md) describen los recorridos siguientes.
+
+## Ejecutar la demo
+
+Con Node.js 24 LTS, ejecutar `npm ci` y `npm run dev -- --mode demo`. Abrir la URL que muestre Vite y cotizar la **Mesa de comedor**. Los ejemplos se guardan en el navegador.
+
+Para verificar el proyecto, ejecutar `npm run build`, `npm test` y `npm run test:e2e`. Para la última prueba, instalar Chromium con `npx playwright install chromium`.
 
 ## Qué revisamos
 
@@ -13,7 +19,7 @@ La etapa actual es diseñar y validar el producto. Consulta el [plan de producto
 
 ## Alcance y orden
 
-1. **Hito 1 · Cotizar de principio a fin.** Abrir un producto guardado, ajustar costos, elegir el porcentaje de ganancia sobre el costo, guardar la cotización y abrir el mensaje para WhatsApp. Terminar con el precio y la ganancia estimada a la vista. Usar el flujo de [Figma Make](docs/figma-make.md) para el nuevo prototipo y conservar el HTML que ya funciona como alternativa para la demo del 26 de noviembre si el enlace de Make aún no está listo.
+1. **Hito 1 · Cotizar de principio a fin.** Abrir un producto guardado, ajustar costos, elegir el porcentaje de ganancia sobre el costo, guardar la cotización y preparar el mensaje para WhatsApp. Ejecutar el recorrido en la [demo web](docs/incremento-cotizaciones.md#demostración).
 2. **Ventas y resultados del taller.** Registrar que el cliente aceptó la cotización, crear un pedido, apuntar cobros y asociar gastos reales. Mostrar qué cotizaciones están abiertas, cuánto falta por cobrar, cuánto entró y salió durante el mes y en qué se gastó. Incorporar la actualización de precios de materiales después de revisar los resultados de uso y conservar los precios históricos de las cotizaciones ya guardadas.
 3. **Cuentas, tarjetas, cuotas y espacio personal.** Agregar caja, banco y tarjeta con saldos iniciales y movimientos manuales. En tarjetas de crédito mostrar por separado cupo, deuda, cupo disponible, últimos cuatro dígitos y fechas de corte y pago. Para una máquina financiada, mostrar plan de cuotas, próximo vencimiento, cuotas pagadas y saldo pendiente. Registrar el pago desde el aviso y actualizar la cuenta y el compromiso en una sola operación. Habilitar Personal y Negocio como espacios que se consultan por separado.
 4. **Recordatorios fuera de la app.** Entregar primero una sección de pagos próximos y atrasados dentro de la app. Priorizar después avisos por correo o Web Push según las pruebas. Web Push necesita permisos, suscripciones y un envío programado desde el servidor. En iPhone y iPad, el flujo de WebKit requiere añadir la aplicación a la pantalla de inicio y solicitar permiso a partir de una acción del usuario. [WebKit](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/)
@@ -28,14 +34,14 @@ La etapa actual es diseñar y validar el producto. Consulta el [plan de producto
 
 - **Figma Design y Figma Make.** Usar los frames actuales para la marca y el recorrido móvil. Probar primero la pantalla de productos, los costos y el precio en Make con datos de ejemplo. Añadir la variante amplia con los mismos componentes. [Documentación de Figma Make](https://help.figma.com/hc/en-us/articles/31304412302231-Explore-Figma-Make)
 - **React, TypeScript, Vite y Tailwind.** Es el stack que el equipo ya conoce. Una web adaptable permite probar en computadora y celular desde un enlace. Incorporar instalación como PWA con manifest, iconos y HTTPS. Validar Android e iPhone por separado. Si se necesita uso sin conexión, definir desde el servicio de datos qué se puede leer o editar y cómo se sincronizan los cambios. [Instalación de aplicaciones web](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable)
-- **Supabase Auth y PostgreSQL.** Cuando el flujo esté validado, guardar por usuario y espacio. Empezar con productos, sus insumos y cotizaciones. Luego incorporar pedidos, movimientos, cuentas y compromisos. Aplicar políticas de acceso por fila a las tablas expuestas, validar el espacio en las referencias relacionadas y comprobar con dos cuentas que una no pueda leer ni modificar datos de la otra. Reservar las claves de servicio para el servidor. [Políticas de acceso por fila en Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security)
-- **GitHub y Cloudflare Pages.** Este proyecto local será la base del futuro repositorio GitHub. Cloudflare Pages puede publicar el resultado de `npm run build` desde `dist` y generar vistas previas de cambios. Desde Make, conviene descargar el código para evaluar qué componentes incorporar bajo revisión. Su conexión directa crea su propio repositorio y los envíos posteriores pueden sobrescribir cambios hechos allí, así que el repositorio del producto se mantiene como fuente principal. [Cloudflare Pages para React](https://developers.cloudflare.com/pages/framework-guides/deploy-a-react-site/) · [Integración de Figma Make con GitHub](https://help.figma.com/hc/en-us/articles/35463818346647-Push-from-Figma-Make-to-GitHub)
+- **Supabase Auth y PostgreSQL.** Productos, borradores y cotizaciones se guardan por usuario y espacio al configurar Supabase. Las políticas por fila, las funciones de escritura y las restricciones entre tablas aplican el aislamiento. Pedidos, movimientos y cuentas se incorporarán después. [Políticas de acceso por fila en Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security)
+- **GitHub y Cloudflare Pages.** El repositorio de CostoFácil contiene la implementación y la migración. Para el piloto, Cloudflare Pages puede publicar el resultado de `npm run build` desde `dist`. Make sigue como referencia para los recorridos en prototipo. [Cloudflare Pages para React](https://developers.cloudflare.com/pages/framework-guides/deploy-a-react-site/)
 
 ### Qué trasladar desde Control Financiero
 
 - **Primero, lógica pura.** Revisar los formatos y el parseo de dinero en `src/core/money.ts`. Para cuotas, tomar `src/core/schedule.ts` y sus casos de prueba: primer pago, fin de mes, última cuota de monto distinto, atraso y pagos previos. Adaptar el modelo a fechas locales de Ecuador y a la relación con pedidos y cuentas.
 - **Después, patrones de interfaz.** El selector de espacio, la captura rápida y el filtro por período ofrecen una buena base. Usar las tarjetas de resumen, la lista de próximos pagos y el desglose de gastos por categoría con la marca de CostoFácil. Mantener una acción principal visible y un acceso rápido a cotizar.
-- **En la web, desarrollar las capas de datos y plataforma.** El repositorio actual consulta SQLite y tiene implementaciones de seguridad local, respaldos y avisos para Windows. En CostoFácil, esas responsabilidades pasan a PostgreSQL/Auth, a las operaciones transaccionales del servidor y al canal web de recordatorios. La demo usa datos ficticios. La base local, los respaldos y los movimientos personales se mantienen fuera del nuevo repositorio.
+- **Adaptación desde Control Financiero.** Su versión de escritorio consulta SQLite y usa seguridad local, respaldos y avisos de Windows. CostoFácil usa PostgreSQL y Auth para cotizaciones. Los avisos y la migración de datos de escritorio se evaluarán con el piloto.
 
 ## Demo por Zoom · Jueves 26 de noviembre de 2026
 
