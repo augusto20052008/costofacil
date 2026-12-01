@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { exampleProducts } from '../src/data/examples'
-import { calculate, money, whatsappMessage, whatsappUrl } from '../src/domain/quote'
+import { calculate, money, whatsappMessage, whatsappNumber, whatsappUrl } from '../src/domain/quote'
 
 const table = exampleProducts()[0]!
 
@@ -34,5 +34,14 @@ describe('cálculo de cotizaciones', () => {
     const url = new URL(whatsappUrl(message))
     expect(url.origin).toBe('https://wa.me')
     expect(url.searchParams.get('text')).toBe(message)
+  })
+
+  it('normaliza números de WhatsApp ecuatorianos e internacionales', () => {
+    expect(whatsappNumber('099 000 0000')).toBe('593990000000')
+    expect(whatsappNumber('+593 (99) 000-0000')).toBe('593990000000')
+    expect(whatsappNumber('+1 202 555 0100')).toBe('12025550100')
+    expect(whatsappNumber('099 000 abc')).toBeNull()
+    expect(whatsappNumber('+093990000000')).toBeNull()
+    expect(new URL(whatsappUrl('Cotización', '+593 99 000 0000')).pathname).toBe('/593990000000')
   })
 })

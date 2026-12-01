@@ -4,12 +4,13 @@ La entrega permite guardar un borrador de cotización, finalizarlo y preparar el
 
 ## Demostración
 
-Con Node.js 24 LTS, ejecutar `npm ci` y luego `npm run dev -- --mode demo`. Vite indica la URL local. Para construir la versión de presentación, ejecutar `npm run build:demo`. La demo muestra «Demo local» y guarda datos ficticios en el navegador.
+Con Node.js 24 LTS, ejecutar `npm ci` y luego `npm run dev -- --mode demo`. Vite indica la URL local. Para construir la versión de presentación, ejecutar `npm run build:demo`. La demo muestra «Datos de ejemplo» y guarda datos ficticios en el navegador.
 
 1. En **Mis productos**, abrir **Cotizar** para **Mesa de comedor**. Mostrar el costo de **$142,70**, el precio de **$185,51** con 30 % sobre el costo y la ganancia estimada de **$42,81**. Probar 40 % y volver a 30 %.
 2. Guardar el borrador, recargar y continuar desde Cotizaciones. Revisar el precio y guardar la cotización. Mostrar que queda una sola entrada.
-3. Preparar el mensaje. Confirmar el importe de **$185,51** en la vista previa y terminar allí. La aplicación deja el envío bajo control del usuario.
-4. Para demostrar la sincronización, usar el entorno de piloto con dos dispositivos o sesiones separadas. Guardar el borrador en uno y abrir la misma cotización en el otro.
+3. Preparar el mensaje y confirmar **$185,51** en la vista previa. El número de WhatsApp es opcional y se usa para abrir el chat en ese momento. El usuario controla el envío.
+4. Abrir **Ver cotización para el cliente** y usar **Imprimir o guardar PDF**. El documento muestra la referencia, la fecha, la descripción y el precio. Volver y duplicar la cotización para corregirla. Guardar la copia como borrador y comprobar en el historial que la cotización anterior conserva su precio.
+5. Para demostrar la sincronización, usar el entorno de piloto con dos dispositivos o sesiones separadas. Guardar el borrador en uno y abrir la misma cotización en el otro.
 
 ## Arquitectura
 

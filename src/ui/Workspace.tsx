@@ -7,7 +7,7 @@ import type { Entry, Store } from '../data/store'
 import { newBody } from '../domain/quote'
 import { Brand } from './Brand'
 import { Products, Quotes, QuoteSource } from './Lists'
-import { QuoteDetails } from './QuoteDetails'
+import { QuoteDetails, QuoteDocument } from './QuoteDetails'
 import { QuoteEditor } from './QuoteEditor'
 import { paths, readRoute } from './routes'
 
@@ -155,7 +155,8 @@ export function Workspace({ demo = false }: { demo?: boolean }) {
 
     const { store, records } = workspace
     const product = 'id' in route ? records.products.find(item => item.id === route.id) : undefined
-    const quote = route.page === 'quote' ? records.quotes.find(item => item.id === route.id) : undefined
+    const quote = route.page === 'quote' || route.page === 'copyQuote' || route.page === 'customerQuote'
+      ? records.quotes.find(item => item.id === route.id) : undefined
 
     async function saveProduct(entry: Entry) {
       const item = await store.saveProduct(entry)
@@ -190,6 +191,14 @@ export function Workspace({ demo = false }: { demo?: boolean }) {
     if (route.page === 'quotes') return <Quotes quotes={records.quotes} refresh={reload} refreshing={loading} />
     if (route.page === 'newQuote') return <QuoteSource products={records.products} />
     if (route.page === 'quote' && quote?.saved_at) return <QuoteDetails key={quote.id} quote={quote} />
+    if (route.page === 'customerQuote' && quote?.saved_at && quote.calculation) {
+      return <QuoteDocument quote={quote} date={quote.saved_at} priceCents={quote.calculation.priceCents} />
+    }
+    if (route.page === 'copyQuote' && quote?.saved_at) {
+      return <QuoteEditor key={hash} mode="quote" title="Duplicar cotización"
+        initial={() => startEntry(quote.body)}
+        onSave={(entry, finalize) => saveQuote(entry, finalize, quote.product_id)} onDirty={onDirty} />
+    }
     if (route.page === 'newProduct' || route.page === 'exampleProduct' || (product && (route.page === 'product' || route.page === 'duplicate'))) {
       const duplicate = route.page === 'duplicate'
       return <QuoteEditor key={`${hash}:${product?.revision ?? 0}`} mode="product"
@@ -201,7 +210,7 @@ export function Workspace({ demo = false }: { demo?: boolean }) {
         }}
         onSave={saveProduct} onDirty={onDirty} />
     }
-    if (route.page === 'blankQuote' || (route.page === 'quoteFrom' && product) || quote) {
+    if (route.page === 'blankQuote' || (route.page === 'quoteFrom' && product) || (route.page === 'quote' && quote)) {
       const productId = quote ? quote.product_id : product?.id ?? null
       return <QuoteEditor key={`${hash}:${quote?.revision ?? 0}`} mode="quote" title={quote ? 'Continuar borrador' : 'Nueva cotización'}
         initial={() => quote ?? startEntry(product?.body)}
@@ -229,7 +238,7 @@ export function Workspace({ demo = false }: { demo?: boolean }) {
       <div className="workspace">
         <header className="topbar">
           <div className="space-label"><BriefcaseBusiness size={18} aria-hidden="true" /> <strong>Negocio</strong>
-            {demo && <span className="demo-badge">Demo local</span>}</div>
+            {demo && <span className="demo-badge">Datos de ejemplo</span>}</div>
           <div className="top-actions">
             <ThemeButton />
             {!demo && <button className="button icon-button" aria-label="Cerrar sesión" title="Cerrar sesión"

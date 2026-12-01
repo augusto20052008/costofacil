@@ -10,6 +10,8 @@ export const paths = {
   product: (id: string) => `#/productos/${id}`,
   duplicate: (id: string) => `#/productos/${id}/duplicar`,
   quote: (id: string) => `#/cotizaciones/${id}`,
+  copyQuote: (id: string) => `#/cotizaciones/${id}/duplicar`,
+  customerQuote: (id: string) => `#/cotizaciones/${id}/cliente`,
   quoteFrom: (id: string) => `#/cotizaciones/nueva/${id}`,
 }
 
@@ -29,7 +31,11 @@ export function readRoute(hash: string) {
   }
   if (section === 'cotizaciones') {
     if (item === 'nueva' && action && uuid.test(action)) return { page: 'quoteFrom', id: action } as const
-    if (item && uuid.test(item) && !action) return { page: 'quote', id: item } as const
+    if (item && uuid.test(item)) {
+      if (action === 'duplicar') return { page: 'copyQuote', id: item } as const
+      if (action === 'cliente') return { page: 'customerQuote', id: item } as const
+      if (!action) return { page: 'quote', id: item } as const
+    }
   }
   return { page: 'missing' } as const
 }

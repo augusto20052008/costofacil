@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowRight, ClipboardList, Copy, Package, Pencil, Plus, RefreshCw, Search } from 'lucide-react'
-import { money } from '../domain/quote'
+import { money, quoteReference } from '../domain/quote'
 import type { Product, Quote } from '../data/store'
 import { paths } from './routes'
 
@@ -94,8 +94,15 @@ export function Quotes({ quotes, refresh, refreshing }: {
   quotes: Quote[]; refresh: () => void; refreshing: boolean
 }) {
   const [filter, setFilter] = useState('')
+  const [status, setStatus] = useState<'all' | 'draft' | 'saved'>('all')
   const needle = normalize(filter.trim())
-  const items = quotes.filter(({ body }) => normalize(body.name || 'Borrador sin nombre').includes(needle))
+  const hasFilter = needle !== '' || status !== 'all'
+  const items = quotes.filter(quote => {
+    const matchesStatus = status === 'all' || (status === 'saved' ? !!quote.saved_at : !quote.saved_at)
+    const title = quote.body.name || 'Borrador sin nombre'
+    const searchable = `${title} ${quote.body.description} ${quoteReference(quote.id)}`
+    return matchesStatus && normalize(searchable).includes(needle)
+  })
 
   return (
     <>
@@ -106,6 +113,11 @@ export function Quotes({ quotes, refresh, refreshing }: {
       <section className="panel list-panel" aria-label="Historial de cotizaciones">
         <div className="list-toolbar">
           <Filter label="Buscar cotizaciones" filter={filter} onFilter={setFilter} onRefresh={refresh} refreshing={refreshing} />
+          <div className="quote-status-filters" role="group" aria-label="Filtrar por estado">
+            <button className="button toggle" aria-pressed={status === 'all'} onClick={() => setStatus('all')}>Todas</button>
+            <button className="button toggle" aria-pressed={status === 'draft'} onClick={() => setStatus('draft')}>Borradores</button>
+            <button className="button toggle" aria-pressed={status === 'saved'} onClick={() => setStatus('saved')}>Guardadas</button>
+          </div>
         </div>
         {items.length > 0 ? (
           <ul className="item-list">
@@ -129,9 +141,9 @@ export function Quotes({ quotes, refresh, refreshing }: {
         ) : (
           <div className="empty-state">
             <span className="item-icon"><ClipboardList size={23} aria-hidden="true" /></span>
-            <h2>{needle ? 'Sin resultados' : 'Aún no hay cotizaciones'}</h2>
-            {needle
-              ? <button className="button" onClick={() => setFilter('')}>Limpiar búsqueda</button>
+            <h2>{hasFilter ? 'Sin resultados' : 'Aún no hay cotizaciones'}</h2>
+            {hasFilter
+              ? <button className="button" onClick={() => { setFilter(''); setStatus('all') }}>Quitar filtros</button>
               : <a className="button" href={paths.newQuote}>Crear primera cotización</a>}
           </div>
         )}

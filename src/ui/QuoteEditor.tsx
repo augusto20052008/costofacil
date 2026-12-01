@@ -30,6 +30,26 @@ function PricePanel({ totals, markup }: { totals: Calculation | null; markup: st
   )
 }
 
+function MarkupFields({ value, onChange, showError }: {
+  value: string; onChange: (markup: string) => void; showError: boolean
+}) {
+  return (
+    <section className="panel editor-panel" aria-labelledby="markup-title">
+      <h2 id="markup-title">Ganancia sobre el costo</h2>
+      <div className="markup-options">
+        {['20', '30', '40'].map(option => (
+          <button className="button toggle" type="button" key={option} aria-pressed={value === option}
+            onClick={() => onChange(option)}>{option} %</button>
+        ))}
+      </div>
+      <label>Porcentaje<input inputMode="decimal" value={value} maxLength={10}
+        aria-invalid={showError} aria-describedby={showError ? 'markup-error' : undefined}
+        onChange={event => onChange(event.target.value)} /></label>
+      {showError && <p className="field-error" id="markup-error">Ingresa un porcentaje de 0 a 1.000, con hasta dos decimales.</p>}
+    </section>
+  )
+}
+
 function CostLine({ line, index, onChange, onRemove, showErrors }: {
   line: Line; index: number; onChange: (line: Line) => void; onRemove: () => void; showErrors: boolean
 }) {
@@ -78,6 +98,9 @@ export function QuoteEditor({ initial, title, mode, onSave, onDirty }: {
   const heading = useRef<HTMLHeadingElement>(null)
 
   const totals = calculate(body)
+  const costOnly = totals ?? calculate({ ...body, markup: '0' })
+  const invalidMarkup = showErrors && !!costOnly && !totals
+  const costStep = mode === 'quote' && !review
   const back = mode === 'product' ? paths.products : paths.quotes
 
   useEffect(() => {
@@ -123,9 +146,9 @@ export function QuoteEditor({ initial, title, mode, onSave, onDirty }: {
       void persist(true)
       return
     }
-    if (!totals) {
+    if (!costOnly) {
       setShowErrors(true)
-      setError('Completa el nombre, al menos una partida con costo y un porcentaje válido de 0 a 1.000 %. Puedes guardar un borrador.')
+      setError('Completa el nombre y al menos una partida con costo. Puedes guardar un borrador.')
       return
     }
     setError('')
@@ -140,14 +163,23 @@ export function QuoteEditor({ initial, title, mode, onSave, onDirty }: {
 
   return (
     <>
-      <a className="back-link" href={back}><ArrowLeft size={17} aria-hidden="true" /> {mode === 'product' ? 'Productos' : 'Cotizaciones'}</a>
-      <header className="page-heading">
+      {review ? (
+        <button type="button" className="back-link back-button" onClick={() => {
+          setError('')
+          setReview(false)
+          heading.current?.focus()
+        }}><ArrowLeft size={17} aria-hidden="true" /> Volver a costos</button>
+      ) : (
+        <a className="back-link" href={back}><ArrowLeft size={17} aria-hidden="true" /> {mode === 'product' ? 'Productos' : 'Cotizaciones'}</a>
+      )}
+      <header className={review ? 'page-heading price-review-heading' : 'page-heading'}>
         <div><h1 ref={heading} tabIndex={-1}>{review ? 'Revisar precio' : title}</h1>
-          {!review && <p>Completa los costos y define la ganancia sobre el costo.</p>}</div>
+          {review && <p>{body.name}</p>}</div>
       </header>
       <form noValidate onSubmit={submit}>
         <fieldset className="editor-fieldset" disabled={busy}>
-          <div className="editor-layout">
+          <div className={`editor-layout${review ? ' price-review' : ''}`}>
+            {review && <PricePanel totals={totals} markup={body.markup} />}
             <div className="editor-main">
               {!review ? (
                 <>
@@ -175,31 +207,16 @@ export function QuoteEditor({ initial, title, mode, onSave, onDirty }: {
                     </section>
                   ))}
                   {body.lines.length === maxLines && <p className="muted">Alcanzaste el máximo de 60 partidas.</p>}
-                  <section className="panel editor-panel" aria-labelledby="markup-title">
-                    <h2 id="markup-title">Ganancia sobre el costo</h2>
-                    <div className="markup-options">
-                      {['20', '30', '40'].map(value => (
-                        <button className="button toggle" type="button" key={value} aria-pressed={body.markup === value}
-                          onClick={() => change({ ...body, markup: value })}>{value} %</button>
-                      ))}
-                    </div>
-                    <label>Porcentaje<input inputMode="decimal" value={body.markup} maxLength={10}
-                      onChange={event => change({ ...body, markup: event.target.value })} /></label>
-                  </section>
                 </>
-              ) : (
-                <section className="panel editor-panel" aria-label="Datos para la cotización">
-                  <h2>{body.name}</h2>
-                  {body.description && <p>{body.description}</p>}
-                  <button type="button" className="button inline-action" onClick={() => setReview(false)}>
-                    <ArrowLeft size={17} aria-hidden="true" /> Volver a costos
-                  </button>
-                </section>
-              )}
+              ) : null}
+              {!costStep && <MarkupFields value={body.markup} showError={invalidMarkup}
+                onChange={markup => change({ ...body, markup })} />}
             </div>
-            <PricePanel totals={totals} markup={body.markup} />
+            {!review && <PricePanel totals={totals} markup={body.markup} />}
           </div>
-          <div className="editor-actions">
+          <div className={mode === 'quote' ? 'editor-actions quote-actions' : 'editor-actions'}>
+            {costStep && <div className="cost-action-total"><span>Costo total</span>
+              <strong className="amount">{costOnly ? money(costOnly.costCents) : '—'}</strong></div>}
             {error && <p className="alert" role="alert">{error}</p>}
             <div className="action-buttons">
               {mode === 'quote' && !review && (

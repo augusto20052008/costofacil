@@ -74,6 +74,10 @@ export function money(cents: number) {
   return usd.format(cents / 100).replace(/[\u00a0\u202f]/g, '')
 }
 
+export function quoteReference(id: string) {
+  return `CF-${id.toUpperCase()}`
+}
+
 export function whatsappMessage(body: QuoteBody, priceCents: number) {
   return [
     'Hola, te comparto la cotización de CostoFácil.',
@@ -83,9 +87,16 @@ export function whatsappMessage(body: QuoteBody, priceCents: number) {
   ].filter(Boolean).join('\n')
 }
 
-export function whatsappUrl(message: string) {
+export function whatsappNumber(raw: string): string | null {
+  const compact = raw.replace(/[\s().-]/g, '')
+  if (/^09\d{8}$/.test(compact)) return `593${compact.slice(1)}`
+  const international = compact.replace(/^\+/, '')
+  return /^[1-9]\d{7,14}$/.test(international) ? international : null
+}
+
+export function whatsappUrl(message: string, number?: string) {
   const query = new URLSearchParams({ text: message })
-  return `https://wa.me/?${query.toString()}`
+  return `https://wa.me/${number ? whatsappNumber(number) ?? '' : ''}?${query.toString()}`
 }
 
 export function newLine(category: Category): Line {

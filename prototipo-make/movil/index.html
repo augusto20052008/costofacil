@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es-EC">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="Catálogo de productos para cotizar trabajos en CostoFácil.">
+    <title>Mis productos · CostoFácil</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div><strong>CostoFácil</strong><span>Negocio</span></div>
+        </div>
+        <button class="icon-button theme-button" type="button" id="open-theme" aria-label="Cambiar apariencia">
+          <span class="icon-appearance" aria-hidden="true"></span>
+        </button>
+      </header>
+      <main>
+        <div class="page-heading">
+          <h1>Mis productos</h1>
+          <p>Busca un producto para cotizar.</p>
+        </div>
+        <div class="search-field">
+          <span class="icon-search" aria-hidden="true"></span>
+          <label class="sr-only" for="search">Buscar productos</label>
+          <input id="search" type="search" placeholder="Buscar productos" autocomplete="off">
+          <button id="clear-search-icon" class="icon-button clear-button" type="button" aria-label="Limpiar búsqueda" hidden>
+            <span class="icon-close" aria-hidden="true"></span>
+          </button>
+        </div>
+        <section id="selected" class="selected" aria-label="Producto para la cotización" hidden>
+          <span class="selected-mark" aria-hidden="true">✓</span>
+          <div><p>Borrador de cotización</p><strong id="selected-name"></strong></div>
+          <button class="text-button" id="change-source" type="button">Cambiar</button>
+        </section>
+        <section class="catalog" aria-labelledby="catalog-title">
+          <div class="catalog-heading">
+            <h2 id="catalog-title">Guardados <span id="product-count" class="count"></span></h2>
+            <button id="add-product" class="text-button" type="button">
+              <span class="icon-plus" aria-hidden="true"></span> Nuevo producto
+            </button>
+          </div>
+          <ul id="product-list" class="product-list"></ul>
+          <div id="empty" class="empty" hidden>
+            <strong>Sin coincidencias</strong>
+            <p>Prueba con otro nombre o descripción.</p>
+            <button type="button" id="clear-search" class="subtle-button">Limpiar búsqueda</button>
+          </div>
+        </section>
+      </main>
+      <footer class="action-bar">
+        <button id="new-quote" class="primary-button" type="button">
+          <span class="icon-plus" aria-hidden="true"></span> Nueva cotización
+        </button>
+      </footer>
+    </div>
+    <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+      <div class="sheet-heading">
+        <h2 id="sheet-title"></h2>
+        <button id="close-sheet" class="icon-button" type="button" aria-label="Cerrar">
+          <span class="icon-close" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div id="sheet-content"></div>
+    </dialog>
+    <template id="product-template">
+      <li class="product-card">
+        <button class="product-main" type="button">
+          <span class="product-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="product-info">
+            <strong class="product-name"></strong><span class="product-detail"></span>
+          </span>
+          <span class="product-price"><strong></strong><small></small></span>
+        </button>
+        <button class="product-menu icon-button" type="button"><span class="icon-dots" aria-hidden="true"></span></button>
+      </li>
+    </template>
+    <div id="notice" class="notice" role="status"></div>
+    <div id="search-status" class="sr-only" role="status"></div>
+  </body>
+</html>
