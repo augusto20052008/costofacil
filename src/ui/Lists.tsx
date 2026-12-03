@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { ArrowRight, ClipboardList, Copy, Package, Pencil, Plus, RefreshCw, Search } from 'lucide-react'
+import { ArrowRight, ClipboardList, Copy, Package, Pencil, Plus, RefreshCw, Search, Tag } from 'lucide-react'
+import { FurnitureArt } from './Furniture'
 import { money, quoteReference } from '../domain/quote'
+import type { QuoteBody } from '../domain/quote'
 import type { Product, Quote } from '../data/store'
 import { paths } from './routes'
 
@@ -34,19 +36,63 @@ function Filter({ label, filter, onFilter, onRefresh, refreshing }: {
   )
 }
 
-export function Products({ products, refresh, refreshing, seed }: {
-  products: Product[]; refresh: () => void; refreshing: boolean; seed: () => void
+function productSummary(body: QuoteBody) {
+  const materials = body.lines.filter(line => line.category === 'materials').length
+  const hours = body.lines
+    .filter(line => line.category === 'labor' && /hora/i.test(line.unit))
+    .reduce((total, line) => total + (Number(line.quantity.replace(',', '.')) || 0), 0)
+  const parts = [`${materials} ${materials === 1 ? 'material' : 'materiales'}`]
+  if (hours) parts.push(`${String(hours).replace('.', ',')} h de trabajo`)
+  return parts.join(' · ')
+}
+
+export function Products({ products, quotes, refresh, refreshing, seed }: {
+  products: Product[]; quotes: Quote[]; refresh: () => void; refreshing: boolean; seed: () => void
 }) {
   const [filter, setFilter] = useState('')
   const needle = normalize(filter.trim())
   const items = products.filter(({ body }) => normalize(`${body.name} ${body.description}`).includes(needle))
+  const recent = quotes.filter(quote => quote.saved_at && quote.calculation)
+    .sort((a, b) => (b.saved_at ?? '').localeCompare(a.saved_at ?? '')).slice(0, 2)
 
   return (
     <>
       <header className="page-heading">
-        <div><h1>Mis productos</h1><p>Reutiliza los costos de tus trabajos al cotizar.</p></div>
-        <a className="button primary" href={paths.newQuote}><Plus size={20} aria-hidden="true" /> Nueva cotización</a>
+        <div><p className="eyebrow">Tu taller</p><h1>Mis productos</h1></div>
+        <a className="button primary fab" href={paths.newQuote}><Plus size={20} aria-hidden="true" /> Nueva cotización</a>
       </header>
+      <a className="price-banner" href={paths.newQuote}>
+        <span>
+          <small>¿Te piden un precio?</small>
+          <strong>Toca un mueble</strong>
+          <small>Los precios base se pueden cambiar</small>
+        </span>
+        <span className="price-banner-icon"><Tag size={24} aria-hidden="true" /></span>
+      </a>
+      {recent.length > 0 && (
+        <section className="home-section" aria-labelledby="recent-title">
+          <div className="home-section-heading">
+            <h2 id="recent-title">Recientes ({recent.length})</h2>
+            <a href={paths.quotes}>Ver todo</a>
+          </div>
+          <ul className="item-list panel">
+            {recent.map(quote => (
+              <li className="list-row product-row" key={quote.id}>
+                <a className="item-label" href={paths.quote(quote.id)}>
+                  <FurnitureArt name={quote.body.name} size={52} />
+                  <span><span className="item-title">{quote.body.name}</span>
+                    <p>Guardada {dateLabel(quote.saved_at!)}</p></span>
+                </a>
+                <span className="price-stack"><strong className="amount">{money(quote.calculation!.priceCents)}</strong><small>cotizado</small></span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section className="home-section" aria-labelledby="products-title">
+        <div className="home-section-heading">
+          <h2 id="products-title">Mis productos ({products.length})</h2>
+        </div>
       <section className="panel list-panel" aria-label="Catálogo de productos">
         <div className="list-toolbar">
           <Filter label="Buscar productos" filter={filter} onFilter={setFilter} onRefresh={refresh} refreshing={refreshing} />
@@ -56,21 +102,18 @@ export function Products({ products, refresh, refreshing, seed }: {
           <>
             <ul className="item-list">
               {items.map(product => (
-                <li className="list-row" key={product.id}>
-                  <div className="item-label">
-                    <span className="item-icon"><Package size={22} aria-hidden="true" /></span>
-                    <div><a className="item-title" href={paths.product(product.id)}>{product.body.name}</a>
-                      {product.body.description && <p>{product.body.description}</p>}</div>
-                  </div>
+                <li className="list-row product-row" key={product.id}>
+                  <a className="item-label" href={paths.quoteFrom(product.id)} aria-label={`Cotizar ${product.body.name}`}>
+                    <FurnitureArt name={product.body.name} />
+                    <span><span className="item-title">{product.body.name}</span>
+                      <p>{productSummary(product.body)}</p></span>
+                  </a>
                   <div className="item-end">
-                    <span className="sr-only">Precio sugerido</span>
-                    <strong className="amount">{money(product.price_cents)}</strong>
+                    <span className="price-stack"><strong className="amount">{money(product.price_cents)}</strong><small>precio base</small></span>
                     <a className="button icon-button" href={paths.product(product.id)} title="Editar ficha"
                       aria-label={`Editar ${product.body.name}`}><Pencil size={17} aria-hidden="true" /></a>
                     <a className="button icon-button" href={paths.duplicate(product.id)} title="Duplicar ficha"
                       aria-label={`Duplicar ${product.body.name}`}><Copy size={17} aria-hidden="true" /></a>
-                    <a className="button row-action" href={paths.quoteFrom(product.id)}
-                      aria-label={`Cotizar ${product.body.name}`}>Cotizar <ArrowRight size={16} aria-hidden="true" /></a>
                   </div>
                 </li>
               ))}
@@ -85,6 +128,7 @@ export function Products({ products, refresh, refreshing, seed }: {
               : <button className="button" onClick={seed}>Cargar mesa de ejemplo</button>}
           </div>
         )}
+      </section>
       </section>
     </>
   )
@@ -124,7 +168,7 @@ export function Quotes({ quotes, refresh, refreshing }: {
             {items.map(quote => (
               <li className="list-row" key={quote.id}>
                 <div className="item-label">
-                  <span className="item-icon"><ClipboardList size={22} aria-hidden="true" /></span>
+                  <FurnitureArt name={quote.body.name} size={48} />
                   <div>
                     <a className="item-title" href={paths.quote(quote.id)}>{quote.body.name || 'Borrador sin nombre'}</a>
                     <p>{dateLabel(quote.saved_at ?? quote.updated_at)}</p>
@@ -167,7 +211,7 @@ export function QuoteSource({ products }: { products: Product[] }) {
             {products.map(product => (
               <li className="list-row" key={product.id}>
                 <div className="item-label">
-                  <span className="item-icon"><Package size={22} aria-hidden="true" /></span>
+                  <FurnitureArt name={product.body.name} />
                   <div><a href={paths.quoteFrom(product.id)} className="item-title">{product.body.name}</a>
                     <p>{product.body.description}</p></div>
                 </div>

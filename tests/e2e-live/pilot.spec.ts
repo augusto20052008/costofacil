@@ -62,7 +62,7 @@ test('sincroniza una cotización entre sesiones y aísla el acceso en Supabase',
     const desktopPage = await desktop.newPage()
     await signIn(desktopPage, first, draftURL)
     await expect(desktopPage.getByRole('heading', { name: 'Continuar borrador' })).toBeVisible()
-    await desktopPage.getByRole('button', { name: 'Revisar precio' }).click()
+    await desktopPage.getByRole('button', { name: 'Calcular precio' }).click()
     await expect(desktopPage.getByText('$185,51', { exact: true })).toBeVisible()
 
     // El servidor acepta el guardado, pero el navegador pierde la respuesta.
@@ -74,9 +74,11 @@ test('sincroniza una cotización entre sesiones y aísla el acceso en Supabase',
       await route.abort('connectionreset')
     }, { times: 1 })
     await desktopPage.getByRole('button', { name: 'Guardar cotización' }).click()
+    await desktopPage.getByRole('button', { name: 'Sí, guardar' }).click()
     await expect(desktopPage.getByRole('alert')).toContainText('No se pudo confirmar')
     expect(firstSaveStatus).toBe(200)
     await desktopPage.getByRole('button', { name: 'Guardar cotización' }).click()
+    await desktopPage.getByRole('button', { name: 'Sí, guardar' }).click()
     await expect(desktopPage.getByRole('heading', { name, exact: true })).toBeVisible()
 
     await mobilePage.reload()

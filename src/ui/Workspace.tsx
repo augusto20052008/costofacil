@@ -185,7 +185,7 @@ export function Workspace({ demo = false }: { demo?: boolean }) {
     }
 
     if (route.page === 'products') {
-      return <Products products={records.products} refresh={reload} refreshing={loading}
+      return <Products products={records.products} quotes={records.quotes} refresh={reload} refreshing={loading}
         seed={() => { setNotice(''); go(paths.exampleProduct) }} />
     }
     if (route.page === 'quotes') return <Quotes quotes={records.quotes} refresh={reload} refreshing={loading} />
