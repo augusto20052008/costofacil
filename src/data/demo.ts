@@ -3,7 +3,7 @@ import { exampleProducts } from './examples'
 import { conflict } from './store'
 import type { Entry, Product, Quote, Store } from './store'
 
-const key = 'costofacil.demo.v1'
+const key = 'costofacil.demo.v2'
 const space = 'demo'
 
 function read(): { products: Product[]; quotes: Quote[] } {
